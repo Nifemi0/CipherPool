@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  orchestrator:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - OCTRA_NETWORK=testnet
+      - PORT=3001
+    depends_on:
+      - octra-sim
+
+  octra-sim:
+    image: octra/testnet-simulator:latest
+    ports:
+      - "8545:8545"
+    # The simulator provides an FHE-aware local testnet

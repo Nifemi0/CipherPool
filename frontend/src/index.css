@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #020408;
+  --color-surface: #0a0c10;
+  --color-primary: #cbd5e1;
+  /* Slate 300 - Silver */
+  --color-secondary: #64748b;
+  /* Slate 500 - Muted blue-grey */
+  --color-accent: #10b981;
+  /* Keep Emerald for success, but use it sparingly */
+  --color-muted: #475569;
+  --color-border: rgba(255, 255, 255, 0.08);
+
+  --animate-glow: glow 4s ease-in-out infinite alternate;
+
+  @keyframes glow {
+    0% {
+      box-shadow: 0 0 5px rgba(203, 213, 225, 0.05);
+    }
+
+    100% {
+      box-shadow: 0 0 15px rgba(203, 213, 225, 0.15);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: #f8fafc;
+    font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(203, 213, 225, 0.03) 0, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.02) 0, transparent 50%);
+    min-height: 100vh;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: rgba(203, 213, 225, 0.2);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background-color: rgba(10, 12, 16, 0.6);
+    backdrop-filter: blur(40px);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    transition: border-color 0.3s ease;
+  }
+
+  .glass-card:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .btn-primary {
+    padding: 0.75rem 1.5rem;
+    background-color: #f8fafc;
+    color: #020408;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary:hover {
+    background-color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-ghost {
+    padding: 0.75rem 1.5rem;
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    color: #f1f5f9;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .badge-privacy {
+    padding: 0.125rem 0.5rem;
+    background-color: rgba(16, 185, 129, 0.05);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.1);
+    border-radius: 0.25rem;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-family: 'Space Mono', monospace;
+  }
+}
+
+.cipher-text {
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.02em;
+}

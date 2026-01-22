@@ -1,0 +1,60 @@
+name: CipherPool CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache-dependency-path: './backend/package-lock.json'
+      - name: Install Dependencies
+        run: cd backend && npm install
+      - name: Run Logic Tests
+        run: cd backend && npm test
+
+  test-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          profile: minimal
+          toolchain: stable
+          override: true
+      - name: Build Contracts
+        run: cd contracts && cargo build --release
+      - name: Run On-Chain Logic Tests
+        run: cd contracts && cargo test
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - name: Install Dependencies
+        run: cd frontend && npm install
+      - name: Build Production Bundle
+        run: cd frontend && npm run build
+
+  deploy-testnet:
+    needs: [test-backend, test-contracts, build-frontend]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Octra Testnet
+        run: echo "Triggering Octra CLI deployment for contracts..."
+        # In a real scenario, we'd use:
+        # octra-cli deploy ./contracts/pkg/cipher_pool.wasm --network testnet --key ${{ secrets.OCTRA_DEPLOYER_KEY }}
