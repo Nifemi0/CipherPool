@@ -1,0 +1,10 @@
+[
+    "function create_pool(uint64 duration, uint64 max_capacity) external returns (uint64)",
+    "function deposit(uint64 pool_id, bytes calldata encrypted_addr, uint64 encrypted_nullifier) external",
+    "function resolve_pool(uint64 pool_id) external",
+    "function get_pool(uint64 pool_id) external view returns (tuple(uint64 id, address creator, uint64 end_block, uint64 max_participants, uint64 entry_fee, bool is_closed, uint64 total_participants, uint64 pool_balance))",
+    "function get_pool_count() external view returns (uint64)",
+    "event PoolCreated(uint64 indexed pool_id, address indexed creator, uint64 end_block, uint64 max_participants)",
+    "event PoolResolved(uint64 indexed pool_id, address indexed winner)",
+    "event Deposit(uint64 indexed pool_id, bytes encrypted_addr)"
+]
