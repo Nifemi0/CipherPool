@@ -15,10 +15,14 @@ import {
 } from 'lucide-react';
 import { OctraSDK, Pool, Stats } from './lib/octra';
 import Docs from './Docs';
+import { WalletProvider, useWallet } from './context/WalletContext';
+import ActivityFeed from './components/ActivityFeed';
 
 const Dashboard: React.FC = () => {
-    const [address, setAddress] = useState<string | null>(null);
-    const [isConnecting, setIsConnecting] = useState(false);
+    // Use the robust WalletContext hook
+    const { address, connect, isConnecting, disconnect } = useWallet();
+
+    // Local state for app-specific interactions
     const [isParticipating, setIsParticipating] = useState<number | null>(null);
     const [txHash, setTxHash] = useState<string | null>(null);
     const [pools, setPools] = useState<Pool[]>([]);
@@ -43,13 +47,6 @@ const Dashboard: React.FC = () => {
         const interval = setInterval(fetchData, 5000);
         return () => clearInterval(interval);
     }, []);
-
-    const connectWallet = async () => {
-        setIsConnecting(true);
-        await new Promise(r => setTimeout(r, 1000));
-        setAddress("0x71C7...F92A");
-        setIsConnecting(false);
-    };
 
     const handleParticipate = async (poolId: number) => {
         if (!address) return;
@@ -88,14 +85,14 @@ const Dashboard: React.FC = () => {
                         <span onClick={() => navigate('/docs')} className="hover:text-primary cursor-pointer transition-colors">Documentation</span>
                     </div>
                     <button
-                        onClick={connectWallet}
+                        onClick={address ? disconnect : connect}
                         disabled={isConnecting}
                         className={address ? "btn-ghost flex items-center gap-3 text-emerald-400 border-emerald-400/20" : "btn-primary flex items-center gap-3"}
                     >
                         {isConnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />}
                         {address ? (
                             <span className="flex items-center gap-3">
-                                {address}
+                                {address.substring(0, 6)}...{address.substring(address.length - 4)}
                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
                             </span>
                         ) : "Connect Terminal"}
@@ -120,7 +117,7 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
                         {pools.map((pool) => (
                             <PoolCard
                                 key={pool.id}
@@ -133,6 +130,9 @@ const Dashboard: React.FC = () => {
                             />
                         ))}
                     </div>
+
+                    {/* New Activity Feed Section */}
+                    <ActivityFeed />
                 </section>
             </main>
 
@@ -146,6 +146,7 @@ const Dashboard: React.FC = () => {
     );
 };
 
+// Reusable Stat Card
 const StatCard = ({ label, value, unit, badge, icon }: any) => (
     <div className="glass-card p-8 flex flex-col gap-4">
         <div className="flex items-center justify-between">
@@ -156,17 +157,6 @@ const StatCard = ({ label, value, unit, badge, icon }: any) => (
         <div className="badge-privacy w-fit">{badge}</div>
     </div>
 );
-
-const App: React.FC = () => {
-    return (
-        <Router>
-            <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/docs" element={<Docs />} />
-            </Routes>
-        </Router>
-    );
-};
 
 interface PoolCardProps {
     pool: Pool;
@@ -265,5 +255,18 @@ const PoolCard: React.FC<PoolCardProps> = ({ pool, onParticipate, isConnected, i
         </motion.div>
     );
 }
+
+const App: React.FC = () => {
+    return (
+        <WalletProvider>
+            <Router>
+                <Routes>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/docs" element={<Docs />} />
+                </Routes>
+            </Router>
+        </WalletProvider>
+    );
+};
 
 export default App;
