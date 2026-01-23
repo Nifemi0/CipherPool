@@ -19,6 +19,7 @@ pub struct Pool {
     pub id: u64,
     pub creator: Address,
     pub end_block: u64,
+    pub max_participants: u64, // Size-based closure trigger
     pub entry_fee: u64, // Always 1 OCTRA
     pub is_closed: bool,
     pub total_participants: u64,
@@ -36,8 +37,8 @@ impl CipherPool {
         }
     }
 
-    /// Create a new lottery pool
-    pub fn create_pool(&mut self, duration: u64) -> u64 {
+    /// Create a new lottery pool with optional Size Cap
+    pub fn create_pool(&mut self, duration: u64, max_capacity: u64) -> u64 {
         let id = self.pool_count.get() + 1;
         let end_block = block_height() + duration;
         
@@ -45,6 +46,7 @@ impl CipherPool {
             id,
             creator: caller(),
             end_block,
+            max_participants: max_capacity,
             entry_fee: 1,
             is_closed: false,
             total_participants: 0,
@@ -63,6 +65,7 @@ impl CipherPool {
         let mut pool = self.pools.get(pool_id).expect("Pool not found");
         assert!(!pool.is_closed, "Pool is closed");
         assert!(block_height() < pool.end_block, "Pool expired");
+        assert!(pool.total_participants < pool.max_participants, "Pool capacity reached");
 
         // 1. Double-Deposit Prevention: Homomorphic Nullifier Check
         // We iterate through the encrypted nullifiers. If any match the input, `exists` becomes true.
